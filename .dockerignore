@@ -1,0 +1,15 @@
+.venv/
+node_modules/
+data/
+.git/
+.sigma/
+.playwright-mcp/
+test-results/
+playwright-report/
+e2e/
+tests/
+docs/
+deploy/
+zigbee2mqtt/
+mosquitto/
+*.jpeg

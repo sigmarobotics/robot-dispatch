@@ -1,0 +1,56 @@
+# See deploy/docker-compose.yml for why the local log driver and the z2m
+# snapshot/restore wiring matter on a Pi that gets power-cycled by pulling the plug.
+x-logging: &default-logging
+  driver: local
+  options:
+    max-size: "20m"
+    max-file: "3"
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./mosquitto/data:/mosquitto/data
+    restart: unless-stopped
+    logging: *default-logging
+
+  zigbee2mqtt:
+    image: koenkk/zigbee2mqtt:2.14.1   # 釘版：entrypoint 覆寫綁定該版的 CMD
+    ports:
+      - "${Z2M_PORT:-8531}:8080"
+    entrypoint: ["/bin/sh", "-c", "sh /z2m-restore.sh || echo '[restore] failed, starting anyway'; exec docker-entrypoint.sh \"$$@\"", "--"]
+    command: ["/sbin/tini", "--", "node", "index.js"]
+    volumes:
+      - ./zigbee2mqtt:/app/data
+      - ./deploy/z2m-restore.sh:/z2m-restore.sh:ro
+      - ./data/z2m-snapshots:/snapshots:ro
+    devices:
+      - /dev/zigbee:/dev/zigbee
+    environment:
+      - TZ=Asia/Taipei
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+    logging: *default-logging
+
+  app:
+    build: .
+    ports:
+      - "${PORT:-8530}:8000"
+    volumes:
+      - ./data:/app/data
+      - ./zigbee2mqtt:/z2m-data:ro
+    environment:
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=1883
+      - TZ=Asia/Taipei
+      - Z2M_DATA_DIR=/z2m-data
+      - Z2M_SNAPSHOT_DIR=/app/data/z2m-snapshots
+      - APP_SNAPSHOT_DIR=/app/data/app-snapshots
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+    logging: *default-logging

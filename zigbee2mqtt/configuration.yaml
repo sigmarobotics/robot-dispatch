@@ -1,0 +1,16 @@
+mqtt:
+  base_topic: zigbee2mqtt
+  server: mqtt://mosquitto
+serial:
+  # port 為 dongle 的 /dev/serial/by-id 路徑（機器綁定值）：每支 dongle 不同，
+  # 部署新機時以 `ls /dev/serial/by-id/` 查得後替換
+  port: /dev/serial/by-id/REPLACE_WITH_YOUR_DONGLE
+  adapter: ember
+frontend:
+  port: 8080
+advanced:
+  log_level: info
+  homeassistant_legacy_entity_attributes: false
+  legacy_api: false
+  legacy_availability_payload: false
+permit_join: false

@@ -1,0 +1,13 @@
+# >=0.8 brings the Sound API wrappers (add_sound/play_sound, kachaka-api 3.17)
+# needed by the play_sound binding action; <0.9 keeps rebuilds off breaking majors
+kachaka-sdk-toolkit>=0.8,<0.9
+fastapi
+uvicorn[standard]
+aiosqlite
+aiomqtt
+# Jupyter terminal WebSocket (deployer)：16.0 已驗 connect(additional_headers=,
+# open_timeout=, max_size=) 皆在；<17 擋掉下一個主版的簽名變動
+websockets>=14,<17
+httpx
+pytest
+pytest-asyncio

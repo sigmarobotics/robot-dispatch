@@ -1,0 +1,85 @@
+/* SIGMA ROBOTICS · DESIGN TOKENS · 2026 — from Claude Design mockup 724e0e3e.
+   NOTE: the mockup's Google Fonts @import is intentionally dropped — this is an
+   offline-first device (WiFi dead zones), so we rely on the system-font
+   fallbacks in the stacks below (PingFang TC / Microsoft JhengHei / Consolas /
+   SF Mono). */
+
+:root {
+  --ink:           #121720;
+  --paper:         #F5F0E8;
+  --brand-red:     #E60012;
+  --navy:          #001B5E;
+
+  --ink-90:        rgba(18, 23, 32, 0.92);
+  --ink-70:        rgba(18, 23, 32, 0.72);
+  --ink-50:        rgba(18, 23, 32, 0.50);
+  --ink-30:        rgba(18, 23, 32, 0.30);
+  --ink-12:        rgba(18, 23, 32, 0.12);
+  --ink-06:        rgba(18, 23, 32, 0.06);
+
+  --paper-shade:   #ECE5D8;
+  --paper-dim:     #E4DCCB;
+  --paper-bright:  #FBF7F0;
+
+  --ink-deep:      #0B0F16;
+  --ink-elevated:  #1A2030;
+  --paper-on-ink:  #F5F0E8;
+  --navy-on-ink:   #4A7BC8;
+
+  --ok:            #1B7A3E;
+  --ok-bg:         #DCEAD8;
+  --ng:            #E60012;
+  --ng-bg:         #FBE4E1;
+  --warn:          #B86A00;
+  --warn-bg:       #F4E2C5;
+  --info:          #001B5E;
+  --info-bg:       #DCE0EC;
+
+  --fg-1:          var(--ink);
+  --fg-2:          var(--ink-70);
+  --fg-3:          var(--ink-50);
+  --fg-mute:       var(--ink-30);
+
+  --bg-1:          var(--paper);
+  --bg-2:          var(--paper-shade);
+  --bg-card:       var(--paper-bright);
+
+  --hairline:      1px solid var(--ink-12);
+  --rule:          1px solid var(--ink-30);
+  --rule-strong:   1.5px solid var(--ink);
+
+  --font-display:  "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-body:     "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono:     "Consolas", "Inconsolata", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --fs-h3:         28px;
+  --fs-h4:         20px;
+  --fs-body:       16px;
+  --fs-body-sm:    14px;
+  --fs-caption:    12px;
+  --fs-meta:       11px;
+
+  --lh-tight:      1.1;
+  --lh-snug:       1.25;
+  --lh-normal:     1.5;
+
+  --tracking-meta:    0.18em;
+  --tracking-eyebrow: 0.14em;
+  --tracking-tight:   -0.02em;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px;
+
+  --r-0: 0px; --r-sm: 2px; --r-md: 6px; --r-lg: 12px; --r-pill: 999px;
+
+  --shadow-2: 0 1px 2px rgba(18,23,32,0.06), 0 2px 8px rgba(18,23,32,0.04);
+  --shadow-3: 0 4px 16px rgba(18,23,32,0.08), 0 1px 2px rgba(18,23,32,0.04);
+  --shadow-pop: 0 8px 32px rgba(18,23,32,0.14), 0 2px 4px rgba(18,23,32,0.06);
+
+  --ease-std: cubic-bezier(0.2, 0, 0, 1);
+  --dur-base: 180ms;
+}
+
+.eyebrow { font-family: var(--font-mono); font-weight: 600; font-size: var(--fs-meta); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--ink-70); }
+.meta    { font-family: var(--font-mono); font-weight: 500; font-size: var(--fs-meta); letter-spacing: var(--tracking-meta); text-transform: uppercase; color: var(--ink-50); }
+.mono    { font-family: var(--font-mono); }

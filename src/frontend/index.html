@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robot Dispatch</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-square.svg">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="app">
+  <!-- ── Header ─────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="brand">
+      <img class="brand__logo" src="/assets/logo-horizontal-en.png" alt="Sigma Robotics">
+      <div class="brand__div"></div>
+      <div class="brand__name" id="brand-app">ROBOT DISPATCH · 任務派遣</div>
+    </div>
+
+    <nav class="nav" id="ops-nav">
+      <button class="nav__tab is-active" data-tab="dispatch">派遣</button>
+      <button class="nav__tab" data-tab="runs">執行中</button>
+      <button class="nav__tab" data-tab="history">歷史</button>
+    </nav>
+    <nav class="nav" id="settings-nav" hidden></nav>
+
+    <div class="header__right" id="ops-right">
+      <div class="robots-strip" id="robots-strip"></div>
+      <button class="icon-btn" id="settings-toggle" title="設定" aria-label="設定">⚙</button>
+    </div>
+    <div class="header__right" id="settings-right" hidden>
+      <button class="backbtn" id="back-to-ops">← 返回操作</button>
+    </div>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────────────── -->
+  <main class="main">
+    <!-- Operations group -->
+    <section class="view" id="view-ops">
+      <!-- 派遣 -->
+      <div class="pane" id="pane-dispatch">
+        <div class="pane__bar">
+          <div class="subtabs">
+            <button class="subtabs__tab is-active" data-sub="adhoc">自選點位</button>
+            <button class="subtabs__tab" data-sub="saved">儲存路線</button>
+          </div>
+          <span class="label" id="dispatch-summary"></span>
+        </div>
+
+        <!-- 自選點位 (ad-hoc, default) -->
+        <div class="adhoc" id="sub-adhoc">
+          <div class="panel">
+            <div class="panel__title">派遣順序 <span class="label" id="order-count"></span></div>
+            <div class="order-list" id="order-list"></div>
+
+            <div class="field">
+              <span class="field__label">類型</span>
+              <div class="seg" id="type-seg">
+                <button class="seg__opt is-active" data-type="shelf">棚車</button>
+                <button class="seg__opt" data-type="location">地點</button>
+              </div>
+            </div>
+            <div class="field" id="shelf-field">
+              <span class="field__label">棚車</span>
+              <select id="shelf-select"><option value="">—</option></select>
+            </div>
+            <div class="field">
+              <span class="field__label">圈數</span>
+              <div class="stepper">
+                <button id="lap-dec">−</button>
+                <span class="stepper__val" id="lap-val">1</span>
+                <button id="lap-inc">+</button>
+                <button id="lap-inf" title="無限循環">∞</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field__label">機器人</span>
+              <select id="robot-select"><option value="">自動輪派</option></select>
+            </div>
+
+            <button class="btn btn--block" id="adhoc-dispatch">出發</button>
+            <p class="hint">送出後腳本部署至機器人離線執行；到站搖晃車身即確認續行，未確認約 120 秒後自動前往下一站。</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel__title">點位 <span class="label" id="points-src"></span></div>
+            <div class="points" id="points"></div>
+            <p class="hint">依序點選點位加入派遣；再次點選可移除。</p>
+          </div>
+        </div>
+
+        <!-- 儲存路線 (templates) -->
+        <div id="sub-saved" hidden>
+          <div class="grid" id="template-grid"></div>
+        </div>
+      </div>
+
+      <!-- 執行中 -->
+      <div class="pane" id="pane-runs" hidden>
+        <div class="pane__bar"><span class="label">執行中路線 · ACTIVE RUNS</span></div>
+        <div id="runs-active"></div>
+        <div id="runs-queued"></div>
+      </div>
+
+      <!-- 歷史 -->
+      <div class="pane" id="pane-history" hidden>
+        <div class="pane__bar"><span class="label">執行記錄 · RUN HISTORY</span></div>
+        <div class="history" id="history-wrap">
+          <div>
+            <table class="table">
+              <thead><tr><th>時間</th><th>路線</th><th>機器人</th><th>圈數</th><th>結果</th></tr></thead>
+              <tbody id="history-body"></tbody>
+            </table>
+            <div class="pager" id="history-pager"></div>
+          </div>
+          <div class="detail" id="history-detail" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings group -->
+    <section class="view" id="view-settings" hidden>
+      <div class="pane" id="pane-templates" hidden></div>
+      <div class="pane" id="pane-robots" hidden></div>
+      <div class="pane" id="pane-buttons" hidden></div>
+      <div class="pane" id="pane-sounds" hidden></div>
+      <div class="pane" id="pane-notify" hidden></div>
+      <div class="pane" id="pane-network" hidden></div>
+      <div class="pane" id="pane-system" hidden></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

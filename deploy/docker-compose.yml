@@ -1,0 +1,71 @@
+# 三個服務都用 local log driver：預設的 json-file 斷電後檔內會留 NUL，
+# 之後 `docker logs --since` 直接炸（docker/for-linux#140）——現場 Pi 天天硬斷電，
+# 而查 log 正是斷電後第一件要做的事。順便補上輪替（預設 json-file 無上限）。
+x-logging: &default-logging
+  driver: local
+  options:
+    max-size: "20m"
+    max-file: "3"
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      # persistence 開著卻沒地方存＝retained 躺在容器可寫層，compose down／換 image
+      # 就沒了。
+      - ./mosquitto/data:/mosquitto/data
+    restart: unless-stopped
+    logging: *default-logging
+
+  zigbee2mqtt:
+    image: koenkk/zigbee2mqtt:2.14.1   # 釘版：entrypoint 覆寫綁定該版的 CMD
+    ports:
+      - "8531:8080"
+    privileged: true
+    # 啟動前先蓋回最新快照（斷電可能把 configuration.yaml 清零）。還原必須包在
+    # 這個容器自己的啟動路徑裡——compose 的 one-shot 服務＋depends_on 在 Pi 重開機
+    # 時不會被 dockerd 重跑（restart policy 不理 depends_on）。
+    # 覆寫 entrypoint 會清掉 image 的 CMD，所以 command 要把 2.14.1 的原值寫回。
+    entrypoint: ["/bin/sh", "-c", "sh /z2m-restore.sh || echo '[restore] failed, starting anyway'; exec docker-entrypoint.sh \"$$@\"", "--"]
+    command: ["/sbin/tini", "--", "node", "index.js"]
+    volumes:
+      - ./zigbee2mqtt:/app/data
+      - /dev:/dev
+      - ./z2m-restore.sh:/z2m-restore.sh:ro
+      - ./data/z2m-snapshots:/snapshots:ro
+    environment:
+      - TZ=Asia/Taipei
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+    logging: *default-logging
+
+  app:
+    image: ghcr.io/sigmarobotics/robot-dispatch:latest
+    ports:
+      - "8530:8000"
+    volumes:
+      - ./data:/app/data
+      - ./zigbee2mqtt:/z2m-data:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=1
+    environment:
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=1883
+      - WIFI_AGENT_URL=http://host.docker.internal:8001
+      - TZ=Asia/Taipei
+      - Z2M_DATA_DIR=/z2m-data                     # 快照來源（唯讀）
+      - Z2M_SNAPSHOT_DIR=/app/data/z2m-snapshots   # ＝z2m 容器的 /snapshots
+      - APP_SNAPSHOT_DIR=/app/data/app-snapshots   # app.db 的世代快照
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+    logging: *default-logging
