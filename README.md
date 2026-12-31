@@ -147,7 +147,6 @@ curl http://localhost:8530/api/health
    cd <repo>/deploy && ./setup.sh          # 或至少：
    # cp deploy/docker-compose.yml deploy/z2m-restore.sh /opt/app/robot-dispatch/
    cd /opt/app/robot-dispatch
-   docker login ghcr.io          # 需 read:packages 權限的 token
    docker compose pull && docker compose up -d
    ```
    `z2m-restore.sh` 缺檔時 dockerd 會把掛載點建成**目錄**，entrypoint 的還原被
